@@ -47,8 +47,11 @@ description: >-
 ### 5. دورة التطوير المحلية، بوابة القبول، ومزامنة Git (`clasp` + `gas-fakes` + `Git`)
 * **التخطيط والتعديلات الصغيرة:** تحديد الخطة والملفات المتأثرة قبل التنفيذ (`Plan-First`) والالتزام بتعديلات مركّزة (`Small Diffs`).
 * **بوابة القبول قبل التسليم (`Pre-Delivery Gate`):**
-  1. فحص `node --check` على جميع ملفات `.gs` ومقاطع `<script>`.
+  1. فحص `node --check` على جميع ملفات `.gs` ومقاطع `<script>` في HTML، والتحقق أن كل ملف `<= 500` سطر.
   2. اختبار المنطق محلياً عبر `gas-fakes` أو اختبارات وحدة سريعة عند توفرها.
-  3. مراجعة أمان آلية (`Red-Team Check`): عدم تسرب أسرار في HTML، وجود `requirePerm_`، وعدم وجود `<form>` أو `JSON.stringify` في `onclick`.
+  3. مراجعة أمان آلية (`Red-Team Check`): عدم تسرب أسرار في HTML (`Zero-Leak`)، وجود `requireSession_` / `requirePerm_`، خلو ملفات الخادم من دوال مساعدة مكشوفة لا تنتهي بـ `_`، وعدم وجود `JSON.stringify` في `onclick` أو صيغ غير متوافقة مع WebView (`?.` / `??`).
   4. التحقق من تحديث `PROJECT_README.md` (و`PROJECTS_INDEX.md` للمشاريع الجديدة).
-* **النشر والمزامنة:** دفع التعديلات لبيئة Apps Script عبر `clasp push`، ثم تجهيز `git add` و`git commit` و`git push` برسالة واضحة بعد كل مرحلة مستقرة.
+* **النشر والمزامنة (`clasp` على Windows + `Git`):**
+  * في Windows PowerShell استخدم `clasp.cmd` بدلاً من `clasp` لتجنّب قيود `ExecutionPolicy`.
+  * عند استخدام `rootDir: "src"` في `.clasp.json`، **لا تضع `**/**` في `.claspignore`** حتى لا يتجاهل `clasp push` ملفات المشروع؛ استثنِ فقط ملفات التطوير (`node_modules/**`, `.git/**`, `PROJECT_README.md`) وتحقق دائماً عبر `clasp.cmd status` قبل الرفع.
+  * بعد النشر عبر `clasp.cmd push` وتحديث النشر الحي، جهّز `git add` و`git commit` و`git push` برسالة واضحة بعد كل مرحلة مستقرة.
